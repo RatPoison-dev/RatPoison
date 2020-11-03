@@ -20,12 +20,8 @@ class VisInputFieldCustom(mainText: String, varName: String, addLink: Boolean = 
     private val keyField = VisValidatableTextField(Validators.INTEGERS)
     private val linkLabel = LinkLabel("?", link)
 
-    var value = 0
-
     init {
         update()
-
-        updateTooltip()
 
         changed { _, _ ->
             if (keyField.text.toIntOrNull() != null) {
