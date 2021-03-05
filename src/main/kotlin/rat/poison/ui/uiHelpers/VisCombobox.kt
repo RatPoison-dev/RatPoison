@@ -1,5 +1,6 @@
 package rat.poison.ui.uiHelpers
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.utils.Array
 import com.kotcrab.vis.ui.widget.Tooltip
 import com.kotcrab.vis.ui.widget.VisLabel
@@ -9,11 +10,12 @@ import rat.poison.curLocale
 import rat.poison.curSettings
 import rat.poison.dbg
 import rat.poison.ui.changed
+import rat.poison.ui.tabs.categorySelected
 import rat.poison.utils.generalUtil.strToBool
 import rat.poison.utils.generalUtil.stringToList
 
 //r.rat
-class VisCombobox(mainText: String, varName: String, private val showText: Boolean = true, vararg items: String): VisTable() {
+class VisCombobox(mainText: String, varName: String, useCategory: Boolean = false, private val showText: Boolean = true, vararg items: String): VisTable() {
     private val textLabel = mainText
     private val variableName = varName
     private var hasTooltip = false
@@ -23,27 +25,27 @@ class VisCombobox(mainText: String, varName: String, private val showText: Boole
 
     private val boxItems = items
     private var selectedList = mutableListOf<String>()
-    private var skipNext = false
+    private val useGunCategory = useCategory
+
     init {
         update()
-        selectBox.changed { _, _ ->
 
-            val includes = selectBox.selected in selectedList
-            if (((selectBox.selectedIndex != 0 || (selectBox.selectedIndex == 0 && (selectedList.size - 1 == 0)))) && includes && !skipNext) {
-                selectedList.remove(selectBox.selected)
+        selectBox.changed { _, _ ->
+            val selected = selectBox.selected
+            val includes = selected in selectedList
+            val inList = selected in boxItems
+            if (includes && inList) {
+                selectedList.remove(selected)
             }
-            else if ((selectBox.selectedIndex != 0 || (selectBox.selectedIndex == 0 && selectedList.size - 1 == 0)) && !includes && !skipNext) {
-                selectedList.add(selectBox.selected)
+            else if (!includes && inList) {
+                selectedList.add(selected)
             }
             else {
-                skipNext = false
                 return@changed true
             }
 
             writeToSettings()
             updateItems()
-            skipNext = true
-            selectBox.selectedIndex = 0
 
             true
         }
@@ -99,16 +101,17 @@ class VisCombobox(mainText: String, varName: String, private val showText: Boole
         }
         selectBox.items = itemsArray
         selectedList = selectedToMutableList()
+        selectBox.selectedIndex = 0
     }
 
     private fun writeToSettings() {
-        curSettings[variableName] = selectedToString()
+        curSettings[if (useGunCategory) { categorySelected + variableName } else { variableName }] = selectedToString()
     }
 
     private fun getBoxString(): String {
-        val myList = curSettings[variableName].stringToList()
+        val myList = curSettings[if (useGunCategory) { categorySelected + variableName } else { variableName }].stringToList()
         return when (myList.isNotEmpty()) {
-            true -> curSettings[variableName].stringToList().joinToString(", ")
+            true -> myList.joinToString(", ", ">")
             false -> "EMPTY"
         }
     }
@@ -122,7 +125,7 @@ class VisCombobox(mainText: String, varName: String, private val showText: Boole
 
     private fun selectedToMutableList(): MutableList<String> {
         return when (selectBox.items[0] == "EMPTY") {
-            false -> selectBox.items[0].stringToList().toMutableList()
+            false -> selectBox.items[0].substring(1).stringToList().toMutableList()
             true -> mutableListOf()
         }
     }
@@ -130,5 +133,11 @@ class VisCombobox(mainText: String, varName: String, private val showText: Boole
     private fun getBoxItems(): List<String> {
         val myString = getBoxString()
         return listOf(myString) + boxItems.toList()
+    }
+
+    fun disable(bool: Boolean, col: Color) {
+        boxLabel.color = col
+        selectBox.color = col
+        selectBox.isDisabled = bool
     }
 }
