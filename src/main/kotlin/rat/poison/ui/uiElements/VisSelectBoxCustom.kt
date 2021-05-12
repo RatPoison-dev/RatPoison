@@ -36,9 +36,9 @@ class VisSelectBoxCustom(mainText: String, varName: String, useCategory: Boolean
         for (i in boxItems) {
             itemsArray.add("L_$i".locale(i))
         }
-
         selectBox.items = itemsArray
         selected = selectBox.selected
+
         update()
         updateTooltip()
 
@@ -59,6 +59,12 @@ class VisSelectBoxCustom(mainText: String, varName: String, useCategory: Boolean
     }
 
     fun update() {
+        val itemsArray = Array<String>()
+        for (i in boxItems) {
+            itemsArray.add("L_$i".locale(i))
+        }
+        selectBox.items = itemsArray
+
         val setting = if (useGunCategory) { categorySelected + variableName } else { variableName }
 
         try {
